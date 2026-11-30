@@ -91,8 +91,8 @@ function outlinePath(p,ox,oy){ const set=new Set(p.cells.map(c=>c[0]+','+c[1]));
 function drawScene(svg,ST,v,opt){ opt=opt||{}; const N=ST.o.N; const S=N*CELL; const Mr=v.ruler?9:0; const Mo=Math.max(v.margin*CELL,5); const M=Mr+Mo; // Mo: 外周の余白。下端にクレジットの1行を置くので最低 0.5 マス
   svg.innerHTML=''; svg.setAttribute('data-ruler-inset',Mo); svg.setAttribute('viewBox',(-M)+' '+(-M)+' '+(S+2*M)+' '+(S+2*M));
   el(svg,'rect',{x:-M,y:-M,width:S+2*M,height:S+2*M,fill:v.paper});
-  if(v.ruler){ const rc=mix(v.ink,v.paper,0.55); let d=''; for(let i=0;i<=N;i++){ const L=(i%4===0)?2.6:1.2; const x=i*CELL; d+=`M${x},${-Mr+1.5}v${L}M${x},${S+Mr-1.5}v${-L}M${-Mr+1.5},${x}h${L}M${S+Mr-1.5},${x}h${-L}`; }
-    el(svg,'path',{d,stroke:rc,'stroke-width':0.25,fill:'none'}); for(let i=0;i<=N;i+=4){ txt(svg,i*CELL+0.8,-Mr+6,String(i),2,rc); txt(svg,-Mr+4.6,i*CELL+0.7,String(i),2,rc); } }
+  if(v.ruler){ const rc=mix(v.ink,v.paper,0.55); let d=''; for(let j=0;j<=2*N;j++){ const L=(j%8===0)?3.6:(j%2===0)?1.2:0.7; const x=j*CELL/2; d+=`M${x},${-Mr+1.5}v${L}M${x},${S+Mr-1.5}v${-L}M${-Mr+1.5},${x}h${L}M${S+Mr-1.5},${x}h${-L}`; }
+    el(svg,'path',{d,stroke:rc,'stroke-width':0.25,fill:'none'}); for(let i=0;i<=N;i+=4){ txt(svg,i*CELL+0.8,-Mr+6,String(i),2,rc); txt(svg,-Mr+5.6,i*CELL+0.7,String(i),2,rc); } }
   const defs=el(svg,'defs',{}); const cp=el(defs,'clipPath',{id:'gridclip'}); el(cp,'rect',{x:-0.5,y:-0.5,width:S+1,height:S+1});
   const W=v.sw*CELL; const sw=v.style==='hair'?Math.min(W,0.5):W;
   const placed=el(svg,'g',{}), moving=el(svg,'g',{'clip-path':'url(#gridclip)'});
@@ -100,7 +100,7 @@ function drawScene(svg,ST,v,opt){ opt=opt||{}; const N=ST.o.N; const S=N*CELL; c
     const gg=el(host,'g',(s.dy||s.dx)?{transform:'translate('+((s.dx||0)*CELL).toFixed(3)+','+((s.dy||0)*CELL).toFixed(3)+')'}:{}); const ink=s.ink||v.ink; const soft=mix(ink,v.paper,0.62), box=mix(ink,v.paper,0.6);
     if(v.boxes&&!(opt.sel===i))el(gg,'path',{d:outlinePath(p,p.x,p.y),stroke:box,'stroke-width':0.25,'stroke-dasharray':'1.2 1',fill:'none'});
     if(opt.sel===i){ const hl=el(gg,'g',{class:'ui'}); p.cells.forEach(([x,y])=>el(hl,'rect',{x:(p.x+x)*CELL,y:(p.y+y)*CELL,width:CELL,height:CELL,fill:'#2a7fff',opacity:0.08,stroke:'none'})); el(hl,'path',{d:outlinePath(p,p.x,p.y),stroke:'#2a7fff','stroke-width':0.6,fill:'none'}); }
-    if(!pk)return; if(v.plist){ const f=p.cells[0]; txt(gg,(p.x+f[0])*CELL+0.6,(p.y+f[1])*CELL+2.0,String(i+1).padStart(2,'0')+' '+pk.q.e,1.5,soft); }
+    if(!pk)return; if(v.plist){ const f=p.cells[0]; txt(gg,(p.x+f[0])*CELL+0.6,(p.y+f[1])*CELL+2.7,String(i+1).padStart(2,'0')+' '+pk.q.e,2.25,soft); }
     const g=el(gg,'g',{fill:'none',stroke:ink,'stroke-width':sw,'stroke-linecap':v.style==='flat'?'butt':'round','stroke-linejoin':v.style==='flat'?'miter':'round'});
     placeStrokes(p,pk,CELL,v.pad).forEach(pts=>{ if(v.style==='brush'){ el(g,'path',{d:outlineD(pts,(t)=>W*(0.55+0.75*Math.sin(Math.PI*Math.min(1,t*1.6))*(1-t*0.55)+0.15)),fill:ink,stroke:'none'}); }
       else if(v.style==='nib'){ el(g,'path',{d:outlineD(pts,(t,a)=>W*(0.25+1.1*Math.abs(Math.sin(a-0.15)))),fill:ink,stroke:'none'}); }
