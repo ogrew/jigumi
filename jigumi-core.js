@@ -91,8 +91,9 @@ function outlinePath(p,ox,oy){ const set=new Set(p.cells.map(c=>c[0]+','+c[1]));
 function drawScene(svg,ST,v,opt){ opt=opt||{}; const N=ST.o.N; const S=N*CELL; const Mr=v.ruler?9:0; const Mo=Math.max(v.margin*CELL,5); const M=Mr+Mo; // Mo: 外周の余白。下端にクレジットの1行を置くので最低 0.5 マス
   svg.innerHTML=''; svg.setAttribute('data-ruler-inset',Mo); svg.setAttribute('viewBox',(-M)+' '+(-M)+' '+(S+2*M)+' '+(S+2*M));
   el(svg,'rect',{x:-M,y:-M,width:S+2*M,height:S+2*M,fill:v.paper});
-  if(v.ruler){ const rc=mix(v.ink,v.paper,0.55); let d=''; for(let j=0;j<=2*N;j++){ const L=(j%8===0)?3.6:(j%2===0)?1.2:0.7; const x=j*CELL/2; d+=`M${x},${-Mr+1.5}v${L}M${x},${S+Mr-1.5}v${-L}M${-Mr+1.5},${x}h${L}M${S+Mr-1.5},${x}h${-L}`; }
-    el(svg,'path',{d,stroke:rc,'stroke-width':0.25,fill:'none'}); for(let i=0;i<=N;i+=4){ txt(svg,i*CELL+0.8,-Mr+6,String(i),2,rc); txt(svg,-Mr+5.6,i*CELL+0.7,String(i),2,rc); } }
+  if(v.ruler){ const rc=mix(v.ink,v.paper,0.55), G=1; let d=''; // 目盛り：格子から G 離して外向きに。0.5 マス短・1 マス中・4 マス長。数字はその外側
+    for(let j=0;j<=2*N;j++){ const L=(j%8===0)?4:(j%2===0)?2:1.2; const x=j*CELL/2; d+=`M${x},${-G}v${-L}M${x},${S+G}v${L}M${-G},${x}h${-L}M${S+G},${x}h${L}`; }
+    el(svg,'path',{d,stroke:rc,'stroke-width':0.25,fill:'none'}); for(let i=0;i<=N;i+=4){ txt(svg,i*CELL,-G-5,String(i),2,rc,'middle'); txt(svg,-G-4.8,i*CELL+0.7,String(i),2,rc,'end'); } }
   const defs=el(svg,'defs',{}); const cp=el(defs,'clipPath',{id:'gridclip'}); el(cp,'rect',{x:-0.5,y:-0.5,width:S+1,height:S+1});
   const W=v.sw*CELL; const sw=v.style==='hair'?Math.min(W,0.5):W;
   const placed=el(svg,'g',{}), moving=el(svg,'g',{'clip-path':'url(#gridclip)'});
