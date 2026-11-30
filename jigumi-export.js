@@ -108,7 +108,7 @@ $('render').onclick=async()=>{ if(rendering)return; playTok++; cancelAnimationFr
   const W=+$('size').value, H=W, fps=30, withAudio=$('sound').checked, total=Math.ceil(tl.dur*fps);
   const codecs=await pickCodecs(W,H,fps,withAudio); if(!codecs){ setStatus('このブラウザでは動画を書き出せません（WebCodecs 非対応）。Chrome / Edge をお使いください'); return; }
   rendering=true; $('render').disabled=true; $('preview').disabled=true; $('prog').style.display=''; $('result').innerHTML='';
-  const css=(V().ruler||V().plist)?await loadFontCss():''; const svg=document.createElementNS(NS,'svg'); const cv=$('cv'); cv.width=W; cv.height=H; const g2=cv.getContext('2d'); const paper=$('paper').value;
+  const css=await loadFontCss(); const svg=document.createElementNS(NS,'svg'); const cv=$('cv'); cv.width=W; cv.height=H; const g2=cv.getContext('2d'); const paper=$('paper').value;
   const isMp4=codecs.container==='mp4'; let muxer,target;
   if(isMp4){ target=new Mp4Muxer.ArrayBufferTarget(); muxer=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W,height:H},audio:withAudio?{codec:'aac',sampleRate:48000,numberOfChannels:1}:undefined,fastStart:'in-memory'}); }
   else { target=new WebMMuxer.ArrayBufferTarget(); muxer=new WebMMuxer.Muxer({target,video:{codec:codecs.v.startsWith('vp8')?'V_VP8':'V_VP9',width:W,height:H,frameRate:fps},audio:withAudio?{codec:'A_OPUS',sampleRate:48000,numberOfChannels:1}:undefined}); }

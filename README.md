@@ -33,6 +33,7 @@ then pour a kanji component of the matching shape into each piece.
 | `jigumi-export.html` / `jigumi-export.js` | 動画書き出しページ |
 | `jigumi-core.js` | 敷き詰め・部品選択・写像・描画（両ページ共通） |
 | `parts.json` | 部品データ：長方形用 7,442 / 囲み用 126（`src/build_parts.py` で生成） |
+| `export-credits.js` | 出力内の出典・ライセンス表示 |
 | `mono.woff2`, `mono-bold.woff2` | JetBrains Mono (OFL 1.1) |
 | `mp4-muxer.js`, `webm-muxer.js` | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [webm-muxer](https://github.com/Vanilagy/webm-muxer) (MIT) |
 

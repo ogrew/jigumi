@@ -88,8 +88,8 @@ const unpackPicks=arr=>arr.map(a=>a?{q:(a[0]==='r'?PARTS.rects:PARTS.encl)[a[1]]
 // opt.sel / opt.ui: 通常ページの選択表示とクリック判定
 function outlinePath(p,ox,oy){ const set=new Set(p.cells.map(c=>c[0]+','+c[1])); let d=''; p.cells.forEach(([x,y])=>{ const bx=(ox+x)*CELL, by=(oy+y)*CELL;
   if(!set.has((x-1)+','+y))d+=`M${bx},${by}v${CELL}`; if(!set.has((x+1)+','+y))d+=`M${bx+CELL},${by}v${CELL}`; if(!set.has(x+','+(y-1)))d+=`M${bx},${by}h${CELL}`; if(!set.has(x+','+(y+1)))d+=`M${bx},${by+CELL}h${CELL}`; }); return d; }
-function drawScene(svg,ST,v,opt){ opt=opt||{}; const N=ST.o.N; const S=N*CELL; const Mr=v.ruler?9:0; const M=Mr+v.margin*CELL;
-  svg.innerHTML=''; svg.setAttribute('viewBox',(-M)+' '+(-M)+' '+(S+2*M)+' '+(S+2*M));
+function drawScene(svg,ST,v,opt){ opt=opt||{}; const N=ST.o.N; const S=N*CELL; const Mr=v.ruler?9:0; const Mo=Math.max(v.margin*CELL,5); const M=Mr+Mo; // Mo: 外周の余白。下端にクレジットの1行を置くので最低 0.5 マス
+  svg.innerHTML=''; svg.setAttribute('data-ruler-inset',Mo); svg.setAttribute('viewBox',(-M)+' '+(-M)+' '+(S+2*M)+' '+(S+2*M));
   el(svg,'rect',{x:-M,y:-M,width:S+2*M,height:S+2*M,fill:v.paper});
   if(v.ruler){ const rc=mix(v.ink,v.paper,0.55); let d=''; for(let i=0;i<=N;i++){ const L=(i%4===0)?2.6:1.2; const x=i*CELL; d+=`M${x},${-Mr+1.5}v${L}M${x},${S+Mr-1.5}v${-L}M${-Mr+1.5},${x}h${L}M${S+Mr-1.5},${x}h${-L}`; }
     el(svg,'path',{d,stroke:rc,'stroke-width':0.25,fill:'none'}); for(let i=0;i<=N;i+=4){ txt(svg,i*CELL+0.8,-Mr+6,String(i),2,rc); txt(svg,-Mr+4.6,i*CELL+0.7,String(i),2,rc); } }
@@ -105,4 +105,5 @@ function drawScene(svg,ST,v,opt){ opt=opt||{}; const N=ST.o.N; const S=N*CELL; c
     placeStrokes(p,pk,CELL,v.pad).forEach(pts=>{ if(v.style==='brush'){ el(g,'path',{d:outlineD(pts,(t)=>W*(0.55+0.75*Math.sin(Math.PI*Math.min(1,t*1.6))*(1-t*0.55)+0.15)),fill:ink,stroke:'none'}); }
       else if(v.style==='nib'){ el(g,'path',{d:outlineD(pts,(t,a)=>W*(0.25+1.1*Math.abs(Math.sin(a-0.15)))),fill:ink,stroke:'none'}); }
       else el(g,'path',{d:'M'+pts.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join('L')}); }); });
-  if(opt.ui){ const hit=el(svg,'g',{class:'ui',fill:'transparent',stroke:'none'}); ST.grid.forEach((row,y)=>row.forEach((i,x)=>{ const r=el(hit,'rect',{x:x*CELL,y:y*CELL,width:CELL,height:CELL}); r.dataset.i=i; r.style.cursor='pointer'; })); } }
+  if(opt.ui){ const hit=el(svg,'g',{class:'ui',fill:'transparent',stroke:'none'}); ST.grid.forEach((row,y)=>row.forEach((i,x)=>{ const r=el(hit,'rect',{x:x*CELL,y:y*CELL,width:CELL,height:CELL}); r.dataset.i=i; r.style.cursor='pointer'; })); }
+  if(window.ExportCredits)ExportCredits.decorate(svg,{project:'jigumi',paper:v.paper}); } // 下端中央に credits: ogrew.github.io/jigumi/credits.html

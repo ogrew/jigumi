@@ -26,6 +26,9 @@ jigumi.js            通常ページの UI（設定、選択と微調整、SVG/P
 jigumi-core.js       共通：乱数、ピース形状、敷き詰め、部品選択、写像、描画（drawScene）、状態の保存形式
 jigumi-export.html   Export ページの HTML
 jigumi-export.js     Export ページ：落とす順番、タイムライン、迷い移動、音、プレビュー、WebCodecs 書き出し
+export-credits.js    出力の下端中央に credits の1行を入れる／SVG に OFL 原文を埋め込む（rigo / naiji と同じファイル）
+credits.html / credits.txt   出典・ライセンスのページ／公開用クレジット例
+THIRD_PARTY_NOTICES.md, licenses/   第三者ライセンスの詳細と原文
 parts.json          部品データ（src/build_parts.py で生成）
 mono*.woff2         JetBrains Mono（目盛り・部品名・SVG 書き出し時に埋め込み）
 mp4-muxer.js / webm-muxer.js   動画コンテナ（MIT）
@@ -84,6 +87,7 @@ src/build_parts.py  parts.json の生成スクリプト
 - 通常ページ、静止画書き出し、動画の各コマの全部がこれを使う
 - `opt.state(i)` が `null`（描かない）か `{dx, dy, ink, clip}` を返す。動画では落下中のピースを灰色・格子でクリップして描く
 - 部品名（Parts）は各ピースの最初のマスの左上に、薄く小さく、線の下に敷く
+- 最後に `ExportCredits.decorate` で、下端中央に `credits: ogrew.github.io/jigumi/credits.html` を入れる（画面・SVG・PNG・動画の全コマ共通）。外周の余白（Margin）は、この1行のために最低 0.5 マス確保する（Margin 0〜0.5 は 0.5 として描く）
 
 ### 4.5 状態の保存形式（ページ間の受け渡し）
 URL の `#` に JSON を載せる：`{o: 敷き詰め設定, v: 描画設定, picks: packPicks(...), size, anim}`
@@ -114,7 +118,7 @@ URL の `#` に JSON を載せる：`{o: 敷き詰め設定, v: 描画設定, pi
 
 ### 5.4 書き出し
 - SVG → Image → canvas → VideoEncoder。H.264 (`avc1.640028`、2160 は `avc1.640033`) + AAC を mp4-muxer で。非対応なら VP9 + Opus を webm-muxer で
-- フォントは base64 の @font-face として各コマの SVG に埋め込む
+- フォントは base64 の @font-face として各コマの SVG に埋め込む（クレジットに使うので、Ruler / Parts が OFF でも常に埋め込む）。静止画の SVG には JetBrains Mono の OFL 原文も `<metadata>` として入れる
 - claude.ai の artifact 内では `claude.use('downloads')`、それ以外（GitHub Pages）では `<a download>`
 
 ---
@@ -131,6 +135,7 @@ URL の `#` に JSON を載せる：`{o: 敷き詰め設定, v: 描画設定, pi
 
 ## 7. 開発メモ
 
+- ライセンス：自作コードは MIT。第三者は KanjiVG（`parts.json`、CC BY-SA 3.0）・JetBrains Mono（OFL）・mp4/webm-muxer（MIT）だけ。KANJIDIC2 と IDS は使っていない。詳細は `THIRD_PARTY_NOTICES.md`。`parts.json` を作り直したら、そこの「照合した入力」も更新すること
 - ローカル確認：`python3 -m http.server` で配信して開く（`file://` だと fetch が失敗する）
 - 動作確認は Playwright（ヘッドレス Chromium）で行ってきた。ヘッドレスでは H.264 が使えず WebM になる。MP4 は実ブラウザ（Chrome / Edge）で確認すること
 - 書き出し完了後に静止画へ戻すとき、ステータス表示を上書きしないこと（`showStatic(true)`）。以前これで「完了しない」ように見えた

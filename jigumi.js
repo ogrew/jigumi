@@ -44,7 +44,7 @@ let fontCss=null;
 async function loadFontCss(){ if(fontCss!==null)return fontCss; const b64=async u=>{const r=await fetch(u); const buf=await r.arrayBuffer(); let s=''; const a=new Uint8Array(buf); for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s);};
   try{ const [r,b]=await Promise.all([b64('mono.woff2'),b64('mono-bold.woff2')]); fontCss="@font-face{font-family:'Mono';font-weight:400;src:url(data:font/woff2;base64,"+r+") format('woff2')}@font-face{font-family:'Mono';font-weight:700;src:url(data:font/woff2;base64,"+b+") format('woff2')}"; }catch(e){ fontCss=''; } return fontCss; }
 async function exportSVG(){ const s=document.createElementNS(NS,'svg'); render(s); const vb=s.getAttribute('viewBox').split(' ').map(Number); const W=+$('size').value; s.setAttribute('xmlns',NS); s.setAttribute('width',W); s.setAttribute('height',Math.round(W*vb[3]/vb[2]));
-  const v=V(); if(v.ruler||v.plist){ const css=await loadFontCss(); if(css){ const st=document.createElementNS(NS,'style'); st.textContent=css; s.insertBefore(st,s.firstChild); } }
+  const css=await loadFontCss(); if(css){ const st=document.createElementNS(NS,'style'); st.textContent=css; s.insertBefore(st,s.firstChild); } await ExportCredits.embedFontLicense(s);
   return {xml:new XMLSerializer().serializeToString(s),W,H:Math.round(W*vb[3]/vb[2])}; }
 const fname=ext=>'jigumi_'+ST.o.N+'x'+ST.o.N+'_s'+ST.o.seed+(ST.o.rot?'':'_norot')+'_'+ST.picks.slice(0,4).map(p=>p?p.q.e:'').join('')+'.'+ext;
 $('svgbtn').onclick=async()=>{ const {xml}=await exportSVG(); download(new Blob([xml],{type:'image/svg+xml'}),fname('svg')); };
