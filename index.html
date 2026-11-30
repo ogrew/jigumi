@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jigumi</title>
+<style>
+@font-face{font-family:'Mono';src:url('mono.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Mono';src:url('mono-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--fg:#111;--mute:#777;--line:#ddd;--paper:#fff;--bg:#f4f4f4}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.5 -apple-system,"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--fg)}
+header{border-bottom:1px solid var(--line);color:var(--mute);background:var(--bg)}
+.bar{padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--paper);border-bottom:1px solid var(--line)}
+.toggle{margin-left:auto}
+.ttl{font-family:'Mono',ui-monospace,monospace;font-weight:700;letter-spacing:.08em;color:var(--fg)}
+.row{padding:5px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line)}
+.row:first-child{border-top:none}
+.cat{font-family:'Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);width:60px;flex:none}
+label{display:flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
+label b{display:inline-block;min-width:3.2em;text-align:right;font-family:'Mono',ui-monospace,monospace;font-weight:500;font-variant-numeric:tabular-nums}
+button,select,input[type=text],input[type=number]{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:4px 8px;border-radius:2px}
+button{cursor:pointer} button:hover{border-color:var(--fg)} button.on{background:var(--fg);color:var(--paper)} button:disabled{opacity:.35;cursor:default}
+input[type=range]{width:90px;flex:none} input[type=number]{width:64px}
+.hint{color:var(--mute);font-size:12px}
+main{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+svg#stage{width:min(94vw,74vh);aspect-ratio:1;background:var(--paper);display:block;touch-action:manipulation}
+#piecebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:30px;justify-content:center}
+#pinfo{font-family:'Mono',ui-monospace,monospace;font-size:12px;color:var(--fg)}
+#pinfo .k{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:16px}
+footer{padding:10px 0 18px;text-align:center}
+footer a{color:var(--mute)}
+</style></head><body>
+<header>
+ <div class="bar">
+  <span class="ttl">jigumi</span>
+  <span class="cat" style="width:auto">Export</span>
+  <label>Size <select id="size"><option value="1080">1080</option><option value="2160" selected>2160</option><option value="4320">4320</option></select></label>
+  <button id="svgbtn">SVG</button><button id="pngbtn">PNG</button> <button id="exportbtn" title="落ちてきて敷き詰まる動画を書き出す">▶ Export</button>
+  <span id="status" class="hint">loading…</span>
+  <button id="settoggle" class="toggle">Settings</button>
+ </div>
+ <div id="settings">
+  <div class="row"><span class="cat">Grid</span>
+   <label>Grid <input id="grid" type="range" min="4" max="24" step="1" value="18"><b id="gridv">18</b></label>
+   <label>Seed <input id="seed" type="number" min="1" max="999999" value="1"></label>
+   <button id="newbtn">⚄ New</button>
+   <label><input id="rotate" type="checkbox"> Rotate</label>
+  </div>
+  <div class="row"><span class="cat">Pieces</span>
+   <label>Enclose <input id="encl" type="range" min="0" max="1" step="0.05" value="0.6"><b id="enclv">0.60</b></label>
+   <label>Max <input id="maxsz" type="range" min="3" max="10" step="1" value="5"><b id="maxszv">5</b></label>
+   <label>Rect max <input id="rmax" type="range" min="1" max="8" step="1" value="4"><b id="rmaxv">4</b></label>
+  </div>
+  <div class="row"><span class="cat">Glyph</span>
+   <label>Style <select id="style"><option value="round">round</option><option value="flat">flat</option><option value="hair">hairline</option><option value="brush">brush (taper)</option><option value="nib">nib (thin H / thick V)</option></select></label>
+   <label>Stroke <input id="sw" type="range" min="0.02" max="0.3" step="0.005" value="0.11"><b id="swv">0.110</b></label>
+   <label>Pad <input id="pad" type="range" min="0" max="0.35" step="0.01" value="0.12"><b id="padv">0.12</b></label>
+   <label>Margin <input id="margin" type="range" min="0" max="4" step="0.1" value="1"><b id="marginv">1.0</b></label>
+   <label>Ink <input id="ink" type="color" value="#111111"></label>
+   <label>Paper <input id="paper" type="color" value="#ffffff"></label>
+  </div>
+  <div class="row"><span class="cat">Overlay</span>
+   <label><input id="boxes" type="checkbox" checked> Boxes</label>
+   <label><input id="ruler" type="checkbox" checked> Ruler</label>
+   <label><input id="plist" type="checkbox" checked> Parts</label>
+  </div>
+ </div>
+</header>
+<main>
+ <svg id="stage" viewBox="0 0 100 100"></svg>
+ <div id="piecebar"><span class="hint">ピースをクリックで選択 → 部品の引き直し・回転</span></div>
+ <footer class="hint">jigumi · glyphs: <a href="https://kanjivg.tagaini.net/">KanjiVG</a> (CC BY-SA 3.0) · see also <a href="https://ogrew.github.io/rigo/">rigo</a> / <a href="https://ogrew.github.io/naiji/">naiji</a></footer>
+</main>
+<script src="jigumi-core.js"></script>
+<script src="jigumi.js"></script>
+</body></html>
