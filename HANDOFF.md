@@ -29,6 +29,8 @@ jigumi-export.js     Export ページ：落とす順番、タイムライン、�
 export-credits.js    出力の下端中央に credits の1行を入れる／SVG に OFL 原文を埋め込む（rigo / naiji と同じファイル）
 credits.html / credits.txt   出典・ライセンスのページ／公開用クレジット例
 THIRD_PARTY_NOTICES.md, licenses/   第三者ライセンスの詳細と原文
+favicon.svg, favicon-32.png, apple-touch-icon.png   アイコン（E — Outline：敷き詰めの輪郭と、塗った 1 マス）
+favicon/            アイコンの案（designs.js）と書き出し（node favicon/gen.js）、比較ページ（preview.html）
 parts.json          部品データ（src/build_parts.py で生成）
 mono*.woff2         JetBrains Mono（目盛り・部品名・SVG 書き出し時に埋め込み）
 mp4-muxer.js / webm-muxer.js   動画コンテナ（MIT）
