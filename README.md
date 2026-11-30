@@ -45,8 +45,13 @@ then pour a kanji component of the matching shape into each piece.
 
 ## ライセンス
 
-コード（`*.js`, `*.html`, `src/`）は MIT License。
-`parts.json` は KanjiVG の派生物なので CC BY-SA 3.0。
+自作コードは MIT License。外部ライブラリ・フォント・データには、それぞれの配布条件が適用されます。
+
+[出典・第三者ライセンス](THIRD_PARTY_NOTICES.md)に、対象ファイル、著作権表示、加工内容、元データを記載しています。原文は `licenses/` に同梱しています。`parts.json` は KanjiVG の派生物なので CC BY-SA 3.0 です。
+
+SVG・PNG・動画には下部中央に `credits: ogrew.github.io/jigumi/credits.html` の1行を小さく自動表示します。SVG には埋め込みフォントの OFL 原文も含めます。
+
+画像・動画を公開するときの表示例は [credits.txt](credits.txt)、画面から読める案内は [出典・ライセンス](https://ogrew.github.io/jigumi/credits.html)を参照してください。
 
 ## 関連
 
